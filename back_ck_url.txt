@@ -6,7 +6,7 @@
 #   2. 结构性单点：单人维护、无组织治理、大陆作者、协议对抗类；
 #   3. 历史不可重建：仓库删了就再也找不回来（规则产物可由上游重建的不算）。
 # 说明与证据见 docs/backup-targets.md；每行一个仓库，以 # 开头为注释。
-# 最近复核：2026-11-15（gh api 全量验证，全部存在且未封禁）
+# 最近复核：2026-12-05（gh api 全量验证，161 个目标全部存在）
 # ============================================================
 
 # ---------- 代理内核（Clash 删库潮的直接继承者） ----------
@@ -65,6 +65,7 @@ https://github.com/misakaio/chnroutes2
 https://github.com/miaoxinwei/halflife-list
 
 # ---------- QQ / 微信 协议与机器人（腾讯法务重点） ----------
+# 核心协议端 / 协议实现
 https://github.com/Mrs4s/go-cqhttp
 https://github.com/Mrs4s/MiraiGo
 https://github.com/mamoe/mirai
@@ -74,6 +75,7 @@ https://github.com/DandanLLab/SnowCatQQ
 https://github.com/XingYunStar/NapCatQQ
 https://github.com/CrackerCat/unidbg-fetch-qsign
 https://github.com/fuqiuluo/rnidbg
+# 机器人框架 / 插件生态
 https://github.com/yoimiya-kokomi/miao-plugin
 https://github.com/yoimiya-kokomi/Miao-Yunzai
 https://github.com/takayama-lily/oicq
@@ -81,11 +83,56 @@ https://github.com/koishijs/koishi
 https://github.com/nonebot/nonebot2
 https://github.com/nonebot/adapter-onebot
 https://github.com/botuniverse/onebot
+https://github.com/zhenxun-org/zhenxun_bot
+https://github.com/Ice9Coffee/HoshinoBot
+# 微信
 https://github.com/wechaty/wechaty
 https://github.com/littlecodersh/ItChat
 https://github.com/Devo919/Gewechat
-https://github.com/zhenxun-org/zhenxun_bot
-https://github.com/Ice9Coffee/HoshinoBot
+
+# ---------- 2026-12 补充：QQ 协议端 / 协议实现 ----------
+# NapCat 本体 2026-11-12 被清空；SnowLuma 上游 2026-11 停止公开，XingYunStar/snowluma 为社区快照
+https://github.com/XingYunStar/snowluma
+https://github.com/LagrangeDev/LagrangeGo
+https://github.com/LagrangeDev/acidify
+https://github.com/LagrangeDev/LagrangeV2
+https://github.com/LagrangeDev/go-cqhttp
+https://github.com/wuliya336/icqq
+https://github.com/TimeRainStarSky/OpenShamrock
+https://github.com/project-mirai/mirai-api-http
+https://github.com/mamoe/mirai-console
+https://github.com/KonataDev/Konata.Core
+https://github.com/kyubotics/coolq-http-api
+https://github.com/takayama-lily/vscode-qq
+https://github.com/rhwong/qsign-onekey
+
+# ---------- 2026-12 补充：QQNT 插件 / 客户端 / 记录导出 ----------
+https://github.com/LiteLoaderQQNT/LiteLoaderQQNT
+https://github.com/xiyuesaves/lite-tools
+https://github.com/shuakami/qq-chat-exporter
+https://github.com/Stapxs/Stapxs-QQ-Lite-2.0
+
+# ---------- 2026-12 补充：QQ 机器人框架 / 适配器 ----------
+https://github.com/KarinJS/Karin
+https://github.com/chrononeko/chronocat
+https://github.com/FloatTech/ZeroBot-Plugin
+https://github.com/GraiaProject/Ariadne
+https://github.com/nonebot/adapter-qq
+https://github.com/TimeRainStarSky/Yunzai
+https://github.com/NcatBot/NcatBot
+
+# ---------- 2026-12 补充：QQ 空间 / 音乐 / 签到 ----------
+https://github.com/LuckyPray/XAutoDaily
+https://github.com/LibraHp/GetQzonehistory
+https://github.com/ShunCai/QZoneExport
+https://github.com/Gaoshu705/QzoneArchive
+https://github.com/Rain120/qq-music-api
+https://github.com/jsososo/QQMusicApi
+
+# ---------- 2026-12 补充：WebQQ 时代历史存档 ----------
+https://github.com/hexsum/Mojo-Webqq
+https://github.com/pandolia/qqbot
+https://github.com/xhan/qqbot
 
 # ---------- 下载器 / 影视 / 漫画 / 电子书（侵权投诉高发） ----------
 https://github.com/keiyoushi/extensions

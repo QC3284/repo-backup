@@ -52,6 +52,9 @@ GONE=(
   https://github.com/SnowLuma/SnowLuma
   https://github.com/Le-niao/Yunzai-Bot
   https://github.com/NapNeko/NapCatQQ
+  https://github.com/AQiaoYo/NapCatQQ-Desktop
+  https://github.com/chronocat/Chronocat
+  https://github.com/takayama-lily/icqq
   https://github.com/LC044/WeChatMsg
   https://github.com/xaoyaoo/PyWxDump
   https://github.com/sjzar/chatlog
