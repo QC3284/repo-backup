@@ -14,6 +14,7 @@ https://github.com/MetaCubeX/mihomo
 https://github.com/SagerNet/sing-box
 https://github.com/XTLS/Xray-core
 https://github.com/v2fly/v2ray-core
+https://github.com/HyNetworks/hysteria          # apernet/hysteria 2026-12 改名，旧链 301
 
 # ---------- 客户端（单一维护者 + 高曝光） ----------
 https://github.com/clash-verge-rev/clash-verge-rev
@@ -89,6 +90,8 @@ https://github.com/Ice9Coffee/HoshinoBot
 https://github.com/wechaty/wechaty
 https://github.com/littlecodersh/ItChat
 https://github.com/Devo919/Gewechat
+https://github.com/eatmoreapple/openwechat
+https://github.com/xunchahaha/WeChatMsg_fix     # LC044/WeChatMsg 2025-12 清空后的代码 fork
 
 # ---------- 2026-12 补充：QQ 协议端 / 协议实现 ----------
 # NapCat 本体 2026-11-12 被清空；SnowLuma 上游 2026-11 停止公开，XingYunStar/snowluma 为社区快照
@@ -105,6 +108,7 @@ https://github.com/KonataDev/Konata.Core
 https://github.com/kyubotics/coolq-http-api
 https://github.com/takayama-lily/vscode-qq
 https://github.com/rhwong/qsign-onekey
+https://github.com/KasukuSakura/mirai-login-solver-sakura
 
 # ---------- 2026-12 补充：QQNT 插件 / 客户端 / 记录导出 ----------
 https://github.com/LiteLoaderQQNT/LiteLoaderQQNT
@@ -143,6 +147,7 @@ https://github.com/ytdl-org/youtube-dl
 https://github.com/nilaoda/N_m3u8DL-RE
 https://github.com/aliveranme/BBDown
 https://github.com/bggRGjQaUbCoE/PiliPlus
+https://github.com/pskdje/bilibili-API-collect     # SocialSisterYi 清空后的全量存档
 https://github.com/FongMi/TV
 https://github.com/j4Uq/TVBoxOSC
 https://github.com/fanmingming/live
@@ -159,6 +164,7 @@ https://github.com/maotoumao/MusicFreePlugins
 https://github.com/qier222/YesPlayMusic
 https://github.com/listen1/listen1_desktop
 https://github.com/UnblockNeteaseMusic/server
+https://github.com/yanranxiaoxi/NeteaseCloudMusicApi   # Binaryify 清空后的最终代码 fork
 
 # ---------- 视频解析 / 下载（B 站律师函、YouTube 反爬、抖音接口） ----------
 # Bilibili-Evolved .size 约 340MB，历史里带发布产物，走浅克隆
@@ -172,6 +178,14 @@ https://github.com/soimort/you-get
 https://github.com/iawia002/lux
 https://github.com/iv-org/invidious
 
+# ---------- 社交平台逆向 / 抓取（平台法务与账号封禁高发） ----------
+https://github.com/JoeanAmier/XHS-Downloader
+https://github.com/JoeanAmier/TikTokDownloader
+https://github.com/hantongqing/media-crawler     # NanmiCoder/MediaCrawler 2026-12-04 清空后的最新 fork
+https://github.com/zedeus/nitter
+https://github.com/JustAnotherArchivist/snscrape
+https://github.com/twintproject/twint
+
 # ---------- 漫画（DMCA 重灾区：2026-03 Fakku 一次点名 4 仓） ----------
 # hakuneko .size 约 200MB，走浅克隆
 https://github.com/manga-download/hakuneko   #shallow
@@ -182,6 +196,7 @@ https://github.com/KotatsuApp/Kotatsu
 https://github.com/freeok/so-novel
 https://github.com/zhongbai2333/Tomato-Novel-Downloader
 https://github.com/kanasimi/work_crawler
+https://github.com/lncrawl/lightnovel-crawler    # 原 lightnovel-crawler 组织改名
 
 # ---------- 弹幕 / 字幕 ----------
 https://github.com/hihkm/DanmakuFactory
@@ -210,6 +225,7 @@ https://github.com/strato-emu/strato
 https://github.com/topjohnwu/Magisk
 https://github.com/tiann/KernelSU
 https://github.com/LSPosed/LSPosed
+https://github.com/LSPosed/LSPatch
 https://github.com/RikkaApps/Shizuku
 https://github.com/opa334/TrollStore
 https://github.com/massgravel/Microsoft-Activation-Scripts

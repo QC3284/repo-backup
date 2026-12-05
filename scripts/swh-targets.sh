@@ -59,6 +59,9 @@ GONE=(
   https://github.com/xaoyaoo/PyWxDump
   https://github.com/sjzar/chatlog
   https://github.com/ycccccccy/wx_key
+  # 社交平台采集 / 反规避
+  https://github.com/NanmiCoder/MediaCrawler
+  https://github.com/chiteroman/PlayIntegrityFix
   # 网盘 / 规则 / 杂项
   https://github.com/iikira/BaiduPCS-Go
   https://github.com/NAStool/nas-tools

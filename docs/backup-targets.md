@@ -1,6 +1,6 @@
 # 备份目标说明
 
-> 2026-11-15 重建，2026-12-05 第二次扩充（QQ 类，128 → 161）。旧清单 192 个仓库以 OpenWrt 上游镜像为主（openwrt/immortalwrt 全家桶、固件作者的 fork、已归档仓库），
+> 2026-11-15 重建，2026-12-05 第二、三次扩充（QQ 类 128 → 161，其他高风险类别 161 → 175）。旧清单 192 个仓库以 OpenWrt 上游镜像为主（openwrt/immortalwrt 全家桶、固件作者的 fork、已归档仓库），
 > 价值低、体积大：13.4TB 历史 Release 里绝大部分是每天重下的同一批上游代码。新目标只有一句话：
 > **只备份「可能消失」的东西，并为已经消失的东西找到别的存档。**
 
@@ -21,8 +21,8 @@
 
 ## 2. 当前清单
 
-- 161 个 GitHub 仓库：157 个全量 mirror + 4 个浅克隆（约 130 MB）；不含 OpenClash；
-- **实测（2026-12-05，161 仓）**：一轮产出 168 个资产 / 32.09 GB / 24 分钟（6 分片并行），✅ 161 / ❌ 0；2026-11-21 的 128 仓基线为 134 个资产 / 30.8 GB / 20 分钟；
+- 175 个 GitHub 仓库：171 个全量 mirror + 4 个浅克隆（约 130 MB）；不含 OpenClash；
+- **上一轮实测（2026-12-05，161 仓）**：一轮产出 168 个资产 / 32.09 GB / 24 分钟（6 分片并行），✅ 161 / ❌ 0；2026-11-21 的 128 仓基线为 134 个资产 / 30.8 GB / 20 分钟；175 仓的本轮结果见 3.3；
 - 每日 04:00 UTC 跑一次；保留策略 7 日 + 4 周 + 6 月；
 - 分片按**体积做 LPT 均衡**（scripts/shardmap.sh 预取 GitHub API size，prepare 上传 shardmap 工件），避免某个分片独自卡大仓库；
 - 清单行尾标 `#shallow` 的仓库只做 `git clone --mirror --depth 1`（默认分支最新快照，无历史），资产名带 `-shallow` 后缀；它们按体积 0 计算，不占分片负载；
@@ -34,19 +34,21 @@
 
 | 类别 | 数量 | 说明 |
 |---|---|---|
-| 代理内核 | 4 | Clash 删库潮的直接继承者 |
+| 代理内核 | 5 | Clash 删库潮的直接继承者；2026-12 补入 Hysteria |
 | 客户端 | 13 | 单一维护者 + 极高曝光 |
 | OpenWrt 插件 | 5 | 作者迁移 / 删库高发区 |
 | 订阅·面板·脚本 | 7 | 生态单点 |
 | 规则·域名·IP | 16 | 分流生态地基 |
-| QQ·微信·bot | 56 | 51 QQ + 5 微信；腾讯法务重点，2026-11 NapCat 被清空后进入社区接力 |
-| 音乐·音频 | 7 | 版权方直接发函，ncm 解密系列已封 7 仓 |
-| 视频·漫画·小说·弹幕 | 31 | B 站律师函、Fakku DMCA、书源类侵权 |
+| QQ·微信·bot | 59 | 52 QQ + 7 微信；腾讯法务重点，2026-11 NapCat 被清空后进入社区接力 |
+| 音乐·音频 | 8 | 版权方直接发函，ncm 解密系列已封 7 仓 |
+| 视频·漫画·小说·弹幕 | 33 | B 站律师函、Fakku DMCA、书源类侵权 |
 | 网盘·直链·学术·激活 | 9 | 接口对抗 / 盗版打击 |
-| 破解·侧载·模拟器 | 13 | Nintendo·Spotify·Google 按 fork 网络批量封禁 |
+| 破解·侧载·模拟器 | 14 | Nintendo·Spotify·Google 按 fork 网络批量封禁 |
+| 社交平台逆向 | 6 | 小红书/抖音采集 + X/Twitter 抓取；平台法务与账号封禁双风险 |
 
 > 2026-11-21 扩充：84 → 128 仓，新增 44 仓的验证记录见 3.1。
 > 2026-12-05 第二次扩充：128 → 161 仓，新增 33 个 QQ 类目标，验证记录见 3.2。
+> 2026-12-05 第三次扩充：161 → 175 仓，新增其他高风险类别，并为 4 个已清空项目补了代码存档，验证记录见 3.3。
 
 ## 3. 重点仓库与证据
 
@@ -110,6 +112,29 @@
 
 新增 33 仓 GitHub API 合计约 536MB；清单总数 128 → 161，QQ 类 18 → 51（类别表 23 → 56）。2026-12-05 00:54 UTC 全量验证：161/161 成功、168 个资产、32.09 GB、24 分钟；抽查 xhan/qqbot 恢复，sha256、zstd -t、git fsck 与 HEAD 全部通过。
 
+### 3.3 2026-12-05 第三次扩充：其他高风险类别（161 → 175）
+
+这次不再按「QQ 生态」扩展，而是按两类信号找目标：**已经清空/404、只能靠 fork 或 SWH 取回代码的项目**，以及**平台法务直接打击的抓取/逆向工具**。新增 14 仓，GitHub API 体积合计约 267MB；全部在当日用 `gh api` 复核，未封禁（archived 的仍可 mirror）。
+
+| 分组 | 新增仓库 | 体积 / 星标 / 状态 | 依据 |
+|---|---|---|---|
+| 代理内核 | HyNetworks/hysteria | 10.9MB / 23.3k★ / 活跃 | apernet/hysteria 已改名到 HyNetworks，旧地址只靠 301；协议对抗类一旦删号，旧链接立即断 |
+| 微信 | eatmoreapple/openwechat | 645KB / 5.4k★ / 2025-01 | 旧地址 e792a8/openwechat 已 404；微信协议 SDK 属腾讯法务重点，当前仓是唯一完整实现 |
+| 微信 | xunchahaha/WeChatMsg_fix | 48.7MB / 36★ / 2025-12-26 | 上游 LC044/WeChatMsg（42k★）已清空只剩 doc/readme；这是保留完整代码的真 fork |
+| QQ | KasukuSakura/mirai-login-solver-sakura | 318KB / 499★ / 2023-08 停更 | mirai 登录设备验证辅助，单人维护、未归档；QQ 登录链断供后无法重建 |
+| 弹幕 / B 站 | pskdje/bilibili-API-collect | 8.6MB / 312★ / archived 2026-01-28 | 上游 SocialSisterYi/bilibili-API-collect 收 B 站律师函后只剩 README；pskdje 不是 fork，是重新整理的完整存档 |
+| 音乐 | yanranxiaoxi/NeteaseCloudMusicApi | 15.8MB / 52★ / 2024-02-28 | 上游 Binaryify/NeteaseCloudMusicApi（30k★）已清空只剩 README；该 fork 停在原库最后提交同日，代码完整 |
+| 社交抓取 | JoeanAmier/XHS-Downloader | 20.1MB / 13.5k★ / 2026-11 | 小红书采集，平台法务与账号封禁双风险；作者单人维护 |
+| 社交抓取 | JoeanAmier/TikTokDownloader | 30.0MB / 17.9k★ / 2026-12 | 抖音/TikTok 采集，接口对抗类，平台投诉高发 |
+| 社交抓取 | hantongqing/media-crawler | 29.9MB / 0★ / 2026-12-04 | 上游 NanmiCoder/MediaCrawler（72k★）于 2026-12-04 归档并清空，只剩 README/assets；该 fork 是清空前最新且代码完整的一份 |
+| 社交抓取 | zedeus/nitter | 6.3MB / 14.5k★ / archived 2026-10 | X/Twitter 前端替代，上游已归档；历史只剩仓库本身 |
+| 社交抓取 | JustAnotherArchivist/snscrape | 370KB / 5.5k★ / archived 2023-11 | 社交平台公开数据抓取库，已归档，无继任 |
+| 社交抓取 | twintproject/twint | 4.6MB / 16.4k★ / archived 2023-02 | Twitter 抓取史前层，作者停更后归档；删了无法重建 |
+| 小说 | lncrawl/lightnovel-crawler | 80.5MB / 2.7k★ / 活跃 | 原 lightnovel-crawler/lightnovel-crawler 与 lncrawl/lncrawl 均 404，已迁到 lncrawl/lightnovel-crawler；书源类侵权投诉高发 |
+| 破解 / 反检测 | LSPosed/LSPatch | 10.3MB / 9.5k★ / archived 2023-12 | 免 root 打补丁的 Xposed 方案；对抗 Play Integrity，Google 反规避打击品类，已归档 |
+
+四个「已清空/只剩壳」的项目这次都补了代码存档：WeChatMsg → xunchahaha/WeChatMsg_fix；NeteaseCloudMusicApi → yanranxiaoxi fork；MediaCrawler → hantongqing/media-crawler；bilibili-API-collect → pskdje 存档。它们与 §4 的 SWH 快照互为冗余：SWH 存 git 对象，fork 存可直接 clone 的完整仓库。
+
 ## 4. 已经消失的项目与现存存档
 
 > 删库之后，GitHub 不会提供任何恢复入口；能指望的只有外部快照。
@@ -129,7 +154,7 @@
 | TachiyomiSY | TachiyomiSY/TachiyomiSY | 随 Tachiyomi 消失 | jobobby04/TachiyomiSYPreview | 仅预览仓 |
 | TVBoxOSC | CatVodTVOfficial/TVBoxOSC | 404，无说明 | j4Uq/TVBoxOSC（代码延续）；SWH 无全量快照 | 历史不全 |
 | BBDown | nilaoda/BBDown | 2026-05 清空并改名 DELETED | aliveranme/BBDown（真 fork，全源码，仍活跃） | 完整 |
-| bilibili-API-collect | SocialSisterYi/bilibili-API-collect | 2026-01 收 B 站律师函，清空代码 | pskdje/bilibili-API-collect（全量 fork，已归档）；BACNext/BACNext | fork 完整 |
+| bilibili-API-collect | SocialSisterYi/bilibili-API-collect | 2026-01 收 B 站律师函，清空代码 | pskdje/bilibili-API-collect（**不是 fork**，是重新整理的完整存档，已归档）；BACNext/bilibili-API-collect-backup（真 fork，2026-01-30） | 完整（存档） |
 | OpenShamrock | whitechi73/OpenShamrock | 账号级删除（2025-04 之后） | TimeRainStarSky/OpenShamrock（本清单收录）；gitcode.com/gh_mirrors/op/OpenShamrock | 完整 |
 | icqq | ichuanyu/icqq、takayama-lily/icqq | 账号级删除，旧地址均 404 | wuliya336/icqq（本清单收录，源码级）；icqqjs/packages（半删库状态） | 完整 |
 | Chronocat | chronocat/Chronocat | 组织迁移后旧地址 404 | chrononeko/chronocat（本清单收录） | 完整 |
@@ -150,7 +175,10 @@
 | EeveeSpotify | whoeevee/EeveeSpotify | 2025-08-14 Spotify DMCA，451 | SWH 03c01a038087067f543e0305aeb9eb51ae696509；续作 SideloadLabs/EeveeSpotifyReincarnated、whoeevee/EeveeSpotifyReborn | 完整 |
 | re-unplayplay | es3n1n/re-unplayplay | 2025-03-20 Spotify DMCA，451 | fork cycyrild/another-unplayplay | 完整 |
 | PairIP 脱壳 | 0x9b42/pairip-protection-remover | 2025-06-24 Google **反规避**主张（非版权）451，同批 18 fork | 无 SWH；后继 ahmedmani/pairipfix、Solaree/pairipcore | 历史丢失 |
-| 微信聊天记录导出 | LC044/WeChatMsg | 42k★，清空 | 仅第三方 fork | 需从 fork 取 |
+| 微信聊天记录导出 | LC044/WeChatMsg | 42k★，清空只剩 doc/readme | xunchahaha/WeChatMsg_fix（真 fork，48.7MB，2025-12-26；本清单收录）；tqjason/WeChatMsg（2025-04，旧）；SWH 715fceb0319ca31e4792ec85ce6dd5a19b498b37（2026-10-29，full） | 完整（fork） |
+| 网易云音乐 API | Binaryify/NeteaseCloudMusicApi | 2026 年清空，只剩 README | yanranxiaoxi/NeteaseCloudMusicApi（真 fork，2024-02-28，原库最后提交同日；本清单收录）；SWH 577b46330fc0ddd68dc34e146a54fdbb4f035667（2026-11-27，full） | 完整（fork） |
+| 社交平台采集 | NanmiCoder/MediaCrawler | 2026-12-04 归档并清空，只剩 README/assets | hantongqing/media-crawler（清空前最新真 fork，2026-12-04；本清单收录）；Yedev/MediaCrawler（2026-06-01）；SWH 40959544a2c8ac8b941157310edcc2f865ca5381（2026-11-17，full） | 完整（fork） |
+| Play Integrity 绕过 | chiteroman/PlayIntegrityFix | 404 | 无 GitHub fork；SWH d6c2e60a8f8656e95c88aaae92d16f97c9c2f72b（2025-05-31，full） | 仅 SWH |
 | 微信数据库解密 | xaoyaoo/PyWxDump、sjzar/chatlog | 2025-10-20 同日收律师函自删 | 各 fork | 部分 |
 | 微信 key 提取 | ycccccccy/wx_key | 2026-06-30 DMCA 自清空 | 无稳定存档 | 丢失 |
 | NAStool | NAStool/nas-tools | 2023-05 覆盖式删库 | 社区 fork（MoviePilot 等） | 历史丢失 |
@@ -211,16 +239,16 @@ GitHub 上游自己的 release 资产（SWH 救不了二进制）：
 | 各类节点/订阅分发仓 | 纯内容分发，无代码价值，法律风险最高 |
 | iptv-org/iptv | 纯文本频道索引，持续维护、无整仓下架先例，重建成本低于备份成本 |
 | clashbk/*、clashdownload/* | 下载导航页 / SEO 站，无源码 |
-| 已归档死项目 | messense/aliyundrive-webdav、P3TERX/Actions-OpenWrt、takagen99/Box 等（本清单里收录的 5 个归档仓属于「历史只剩这一份」，如 inotia00/revanced-patches、Kotatsu） |
+| 已归档死项目 | messense/aliyundrive-webdav、P3TERX/Actions-OpenWrt、takagen99/Box 等（本清单里收录的 18 个归档仓属于「历史只剩这一份」，如 inotia00/revanced-patches、Kotatsu、LiteLoaderQQNT、nitter） |
 | 大型成熟模拟器 | Dolphin（564MB）、PCSX2（345MB）、RPCS3（162MB）等：组织治理稳定、无 DMCA 先例，只备份 Nintendo/Sony 名单上确实被打过的项目 |
 | Sideloadly | 闭源、无 GitHub 仓库（仅 sideloadly.io），不在可备份范围 |
 | 纯下载器 | Motrix、AriaNg、youtube-dl-gui 等：功能通用、无直接被点名记录，重建成本低于备份成本 |
 
 ## 8. 维护
 
-- **每月复核**：`bash scripts/check-list.sh` 一次跑完 161 仓（gh api 并发 8，输出 repo/status/size/archived/pushed_at/stars），任何 404/451 立即处理；451 说明该条目已变成「已删库」；
+- **每月复核**：`bash scripts/check-list.sh` 一次跑完 175 仓（gh api 并发 8，输出 repo/status/size/archived/pushed_at/stars），任何 404/451 立即处理；451 说明该条目已变成「已删库」；
 - **新增条目**：先确认 gh api 返回 200，估算体积（gh api .size），单仓超过 2GB 需评估；清单改完跑 `bash scripts/swh-targets.sh` 重新生成 swh_targets.txt（现存清单 + 已删库合并去重），否则 SWH 核查会漏掉新条目；
 - **不要只备默认分支**：mihomo 就是反例，必须 --mirror；
 - **GitHub fork 不可依赖**：ReVanced 一次通知封了 702 个仓，整片 fork 网络会被端掉。真要长期保存，应定期把 Release 导出到本地 / 对象存储（后续工作）；
-- **SWH 核查分片**：swh_targets.txt 现有 233 个目标（161 现存 + 72 已消失），SWH 限流 120 次/小时，swh.yml 用 `SWH_SHARDS=3` 按「一年中的第几天」轮转，每次只查 1/3；脚本会把本次结果与旧表合并，不会丢失其它分片的数据；
+- **SWH 核查分片**：swh_targets.txt 现有 249 个目标（175 现存 + 74 已消失），SWH 限流 120 次/小时，swh.yml 用 `SWH_SHARDS=3` 按「一年中的第几天」轮转，每次只查 1/3；脚本会把本次结果与旧表合并，不会丢失其它分片的数据；
 - **后续工作**：Release 资产异地导出（SWH 不存二进制）、非 GitHub 镜像（gitee/gitcode）纳入流水线。
