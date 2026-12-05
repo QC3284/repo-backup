@@ -22,7 +22,7 @@
 ## 2. 当前清单
 
 - 161 个 GitHub 仓库：157 个全量 mirror + 4 个浅克隆（约 130 MB）；不含 OpenClash；
-- **实测（2026-11-21，当时 128 仓）**：一轮产出 134 个资产 / 30.8 GB / 20 分钟（6 分片并行），对账零遗漏；2026-12-05 扩到 161 仓（新增 QQ 类约 0.5 GB），下一轮全量跑完后更新实测数字；
+- **实测（2026-12-05，161 仓）**：一轮产出 168 个资产 / 32.09 GB / 24 分钟（6 分片并行），✅ 161 / ❌ 0；2026-11-21 的 128 仓基线为 134 个资产 / 30.8 GB / 20 分钟；
 - 每日 04:00 UTC 跑一次；保留策略 7 日 + 4 周 + 6 月；
 - 分片按**体积做 LPT 均衡**（scripts/shardmap.sh 预取 GitHub API size，prepare 上传 shardmap 工件），避免某个分片独自卡大仓库；
 - 清单行尾标 `#shallow` 的仓库只做 `git clone --mirror --depth 1`（默认分支最新快照，无历史），资产名带 `-shallow` 后缀；它们按体积 0 计算，不占分片负载；
@@ -108,7 +108,7 @@
 | QQ 空间 / 音乐 / 签到 | LuckyPray/XAutoDaily、LibraHp/GetQzonehistory、ShunCai/QZoneExport、Gaoshu705/QzoneArchive、Rain120/qq-music-api、jsososo/QQMusicApi | QQ 空间导出与 QQ 音乐 API 属版权/隐私高风险；GetQzonehistory、QzoneArchive 已归档 |
 | WebQQ 历史 | hexsum/Mojo-Webqq、pandolia/qqbot、xhan/qqbot | 协议已死，但它们是 QQ 机器人生态的史前层，删了无法重建 |
 
-新增 33 仓 GitHub API 合计约 536MB；清单总数 128 → 161，QQ 类 18 → 51（类别表 23 → 56）。
+新增 33 仓 GitHub API 合计约 536MB；清单总数 128 → 161，QQ 类 18 → 51（类别表 23 → 56）。2026-12-05 00:54 UTC 全量验证：161/161 成功、168 个资产、32.09 GB、24 分钟；抽查 xhan/qqbot 恢复，sha256、zstd -t、git fsck 与 HEAD 全部通过。
 
 ## 4. 已经消失的项目与现存存档
 
