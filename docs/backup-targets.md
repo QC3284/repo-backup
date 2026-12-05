@@ -22,7 +22,7 @@
 ## 2. 当前清单
 
 - 175 个 GitHub 仓库：171 个全量 mirror + 4 个浅克隆（约 130 MB）；不含 OpenClash；
-- **上一轮实测（2026-12-05，161 仓）**：一轮产出 168 个资产 / 32.09 GB / 24 分钟（6 分片并行），✅ 161 / ❌ 0；2026-11-21 的 128 仓基线为 134 个资产 / 30.8 GB / 20 分钟；175 仓的本轮结果见 3.3；
+- **本轮实测（2026-12-05，175 仓）**：一轮产出 182 个文件 + manifest / 32.21 GB / 23 分钟（6 分片并行），✅ 175 / ❌ 0；上一轮 161 仓为 168 个资产 / 32.09 GB / 24 分钟；2026-11-21 的 128 仓基线为 134 个资产 / 30.8 GB / 20 分钟；
 - 每日 04:00 UTC 跑一次；保留策略 7 日 + 4 周 + 6 月；
 - 分片按**体积做 LPT 均衡**（scripts/shardmap.sh 预取 GitHub API size，prepare 上传 shardmap 工件），避免某个分片独自卡大仓库；
 - 清单行尾标 `#shallow` 的仓库只做 `git clone --mirror --depth 1`（默认分支最新快照，无历史），资产名带 `-shallow` 后缀；它们按体积 0 计算，不占分片负载；
@@ -133,7 +133,9 @@
 | 小说 | lncrawl/lightnovel-crawler | 80.5MB / 2.7k★ / 活跃 | 原 lightnovel-crawler/lightnovel-crawler 与 lncrawl/lncrawl 均 404，已迁到 lncrawl/lightnovel-crawler；书源类侵权投诉高发 |
 | 破解 / 反检测 | LSPosed/LSPatch | 10.3MB / 9.5k★ / archived 2023-12 | 免 root 打补丁的 Xposed 方案；对抗 Play Integrity，Google 反规避打击品类，已归档 |
 
-四个「已清空/只剩壳」的项目这次都补了代码存档：WeChatMsg → xunchahaha/WeChatMsg_fix；NeteaseCloudMusicApi → yanranxiaoxi fork；MediaCrawler → hantongqing/media-crawler；bilibili-API-collect → pskdje 存档。它们与 §4 的 SWH 快照互为冗余：SWH 存 git 对象，fork 存可直接 clone 的完整仓库。
+四个「已清空/只剩壳」的项目这次都补了代码存档：WeChatMsg → xunchahaha/WeChatMsg_fix；NeteaseCloudMusicApi → yanranxiaoxi fork；MediaCrawler → hantongqing/media-crawler；bilibili-API-collect → pskdje 存档。MediaCrawler 的 SWH 快照抓取于清空前，HEAD 仍是完整代码；WeChatMsg 与 NeteaseCloudMusicApi 的 SWH 快照抓取于清空后，HEAD 只剩 doc/readme 或 README，不能当代码冗余，这两个项目只能靠 fork。
+
+2026-12-05 02:08 UTC 全量验证：✅ 175 / ❌ 0，182 个文件 + manifest，32.21 GB，备份窗口 02:07:51Z → 02:31:50Z（23 分钟，工作流整体 24 分 14 秒）；新增 14 仓全部在列，Hysteria、media-crawler、lncrawl、LSPatch 均正常产出资产。
 
 ## 4. 已经消失的项目与现存存档
 
@@ -175,9 +177,9 @@
 | EeveeSpotify | whoeevee/EeveeSpotify | 2025-08-14 Spotify DMCA，451 | SWH 03c01a038087067f543e0305aeb9eb51ae696509；续作 SideloadLabs/EeveeSpotifyReincarnated、whoeevee/EeveeSpotifyReborn | 完整 |
 | re-unplayplay | es3n1n/re-unplayplay | 2025-03-20 Spotify DMCA，451 | fork cycyrild/another-unplayplay | 完整 |
 | PairIP 脱壳 | 0x9b42/pairip-protection-remover | 2025-06-24 Google **反规避**主张（非版权）451，同批 18 fork | 无 SWH；后继 ahmedmani/pairipfix、Solaree/pairipcore | 历史丢失 |
-| 微信聊天记录导出 | LC044/WeChatMsg | 42k★，清空只剩 doc/readme | xunchahaha/WeChatMsg_fix（真 fork，48.7MB，2025-12-26；本清单收录）；tqjason/WeChatMsg（2025-04，旧）；SWH 715fceb0319ca31e4792ec85ce6dd5a19b498b37（2026-10-29，full） | 完整（fork） |
-| 网易云音乐 API | Binaryify/NeteaseCloudMusicApi | 2026 年清空，只剩 README | yanranxiaoxi/NeteaseCloudMusicApi（真 fork，2024-02-28，原库最后提交同日；本清单收录）；SWH 577b46330fc0ddd68dc34e146a54fdbb4f035667（2026-11-27，full） | 完整（fork） |
-| 社交平台采集 | NanmiCoder/MediaCrawler | 2026-12-04 归档并清空，只剩 README/assets | hantongqing/media-crawler（清空前最新真 fork，2026-12-04；本清单收录）；Yedev/MediaCrawler（2026-06-01）；SWH 40959544a2c8ac8b941157310edcc2f865ca5381（2026-11-17，full） | 完整（fork） |
+| 微信聊天记录导出 | LC044/WeChatMsg | 42k★，清空只剩 doc/readme | xunchahaha/WeChatMsg_fix（真 fork，48.7MB，2025-12-26；本清单收录）；tqjason/WeChatMsg（2025-04，旧）；SWH 715fceb0319ca31e4792ec85ce6dd5a19b498b37（2026-10-29，full visit，HEAD 只剩 doc/readme，不能当代码备份） | 完整（fork） |
+| 网易云音乐 API | Binaryify/NeteaseCloudMusicApi | 2026 年清空，只剩 README | yanranxiaoxi/NeteaseCloudMusicApi（真 fork，2024-02-28，原库最后提交同日；本清单收录）；SWH 577b46330fc0ddd68dc34e146a54fdbb4f035667（2026-11-27，full visit，HEAD 只剩 README，不能当代码备份） | 完整（fork） |
+| 社交平台采集 | NanmiCoder/MediaCrawler | 2026-12-04 归档并清空，只剩 README/assets | hantongqing/media-crawler（清空前最新真 fork，2026-12-04；本清单收录）；Yedev/MediaCrawler（2026-06-01）；SWH 40959544a2c8ac8b941157310edcc2f865ca5381（2026-11-17，full visit，HEAD 37 项完整代码） | 完整（fork） |
 | Play Integrity 绕过 | chiteroman/PlayIntegrityFix | 404 | 无 GitHub fork；SWH d6c2e60a8f8656e95c88aaae92d16f97c9c2f72b（2025-05-31，full） | 仅 SWH |
 | 微信数据库解密 | xaoyaoo/PyWxDump、sjzar/chatlog | 2025-10-20 同日收律师函自删 | 各 fork | 部分 |
 | 微信 key 提取 | ycccccccy/wx_key | 2026-06-30 DMCA 自清空 | 无稳定存档 | 丢失 |

@@ -119,7 +119,7 @@ scripts/prune.sh --gfs 按「最近 7 天各一份 + 最近 4 个自然周各一
 
 ## 已知限制 / 后续工作
 
-- 实测基线：161 仓（2026-12-05，含 33 个 QQ 类新增）产出 168 个资产、32.09 GB、24 分钟、0 失败（6 分片并行）；175 仓（再加 14 个其他类别）的本轮结果见 docs/backup-targets.md 第 3.3 节；日常任务里单仓实际 mirror 超过 8 GB 会被跳过并记失败，防止拖垮分片；
+- 实测基线：175 仓（2026-12-05，含 33 个 QQ 类和 14 个其他高风险类别）产出 182 个文件 + manifest、32.21 GB、23 分钟、0 失败（6 分片并行）；上一轮 161 仓为 168 个资产 / 32.09 GB / 24 分钟；日常任务里单仓实际 mirror 超过 8 GB 会被跳过并记失败，防止拖垮分片；
 - 巨型但内容可再生的仓库走 `#shallow` 浅克隆（只存默认分支快照，资产名带 `-shallow`）：blackmatrix7/ios_rule_script（全量 17.7GB → 浅克隆 74MB）、Guovin/iptv-api（20.3GB → 28MB）、the1812/Bilibili-Evolved（API 340MB）、manga-download/hakuneko（API 200MB）。完整历史交给每周日 `Weekly Full Mirror`（上限 30GB/仓，3 分片并行）；
 - vernesong/OpenClash（47.8GB）暂不纳入，可照 `#shallow` 方式单独处理；
 - SWH 只保存 git 对象，不保存 Release 资产；且其 API 对 UA 有要求（默认 curl UA 会 403）、限流 120 次/小时，脚本已按单次请求 + 间隔实现，并按天分片（scripts/swh.sh 的 SWH_SHARD/SWH_SHARDS）；
