@@ -18,6 +18,20 @@ failed=$(awk 'END {print NR}' "$FAILED")
 assets=$(awk 'END {print (NR>0 ? NR-1 : 0)}' "$MANIFEST")
 total_bytes=$(awk -F'\t' 'NR>1 {s+=$4} END {printf "%.0f", s+0}' "$MANIFEST")
 
+COMPLETENESS="$WORKSPACE/completeness.txt"
+COMP_MODE=""
+EXPECTED=0
+MISSING=0
+MISSING_SHARDS=""
+if [[ -f $COMPLETENESS ]]; then
+  COMP_MODE=$(awk -F= '$1=="mode"{print $2; exit}' "$COMPLETENESS")
+  EXPECTED=$(awk -F= '$1=="expected"{print $2; exit}' "$COMPLETENESS")
+  MISSING=$(awk -F= '$1=="missing"{print $2; exit}' "$COMPLETENESS")
+  MISSING_SHARDS=$(awk -F= '$1=="missing_shards"{print $2; exit}' "$COMPLETENESS")
+  [[ $EXPECTED =~ ^[0-9]+$ ]] || EXPECTED=0
+  [[ $MISSING =~ ^[0-9]+$ ]] || MISSING=0
+fi
+
 hbytes() {
   awk -v b="$1" 'BEGIN {
     if (b >= 1073741824) printf "%.2f GB", b/1073741824;
@@ -41,10 +55,30 @@ fi
   printf '| 项目 | 数值 |\n|---|---|\n'
   printf '| 备份窗口 | %s → %s（%s 分钟） |\n' "$start_iso" "$end_iso" "$mins"
   printf '| 仓库 | %s 个（✅ %s / ❌ %s） |\n' "$((ok + failed))" "$ok" "$failed"
+  if [[ $COMP_MODE == unverified ]]; then
+    printf '| 完整性 | ⚠️ 校验失败（缺少 shardmap 或预期清单） |\n'
+  elif (( EXPECTED > 0 )); then
+    printf '| 完整性 | %s/%s 个目标有结果（缺 %s） |\n' "$((EXPECTED - MISSING))" "$EXPECTED" "$MISSING"
+  fi
   printf '| 资产 | %s 个文件，%s |\n' "$assets" "$(hbytes "$total_bytes")"
   printf '| 清单 | manifest-%s.tsv（含每个资产的 sha256 与源仓库 commit） |\n' "$TAG"
   printf '\n'
 } > "$REPORT"
+
+if [[ $COMP_MODE == unverified ]] || (( MISSING > 0 )); then
+  {
+    printf '> ⚠️ **本次备份不完整**'
+    if (( MISSING > 0 )); then
+      printf '：%s 个目标中 %s 个没有结果，已计入下方失败表' "$EXPECTED" "$MISSING"
+    else
+      printf '：无法读取预期的分片清单，不能证明本次覆盖完整'
+    fi
+    if [[ -n $MISSING_SHARDS ]]; then
+      printf '；缺失分片：`%s`' "$MISSING_SHARDS"
+    fi
+    printf '。该 Release 以 **pre-release** 发布，不计入 Latest。\n\n'
+  } >> "$REPORT"
+fi
 
 {
   printf '## ✅ 成功（%s）\n\n' "$ok"

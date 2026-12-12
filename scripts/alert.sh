@@ -22,6 +22,7 @@ RUN_URL=${RUN_URL:-}
 ALERT_LABEL=${ALERT_LABEL:-backup-failure}
 ALERT_PREFIX=${ALERT_PREFIX:-[backup]}
 REPO=${REPO:-${GITHUB_REPOSITORY:-}}
+INCOMPLETE=${INCOMPLETE:-0}
 
 [[ -n $REPO ]] || { echo "GITHUB_REPOSITORY 未设置" >&2; exit 2; }
 command -v gh >/dev/null || { echo "gh 未安装" >&2; exit 2; }
@@ -43,25 +44,44 @@ find_issue() {
 }
 
 if [[ $MODE == open ]]; then
-  if [[ ! -s $FAILED_FILE ]]; then
+  if [[ ! -s $FAILED_FILE && $INCOMPLETE != 1 ]]; then
     echo "没有失败仓库，无需告警"
     exit 0
   fi
   count=$(awk 'NF>=1 && $1!=""' "$FAILED_FILE" | wc -l | tr -d ' ')
   body_file=$(mktemp)
   {
-    printf '**%s** 本次备份有 %s 个仓库失败。\n\n' "$TAG" "$count"
-    printf '| 仓库 | 原因 |\n| --- | --- |\n'
-    awk -F'\t' 'NF>=1 && $1!="" {printf "| `%s` | %s |\n", $1, ($2==""?"未知原因":$2)}' "$FAILED_FILE"
-    printf '\n'
+    if [[ $INCOMPLETE == 1 ]]; then
+      if (( count > 0 )); then
+        printf '**%s** 本次备份不完整：%s 个仓库失败或缺失。\n\n' "$TAG" "$count"
+      else
+        printf '**%s** 本次备份不完整：完整性校验未通过（缺少分片结果或 shardmap 产物）。\n\n' "$TAG"
+      fi
+    else
+      printf '**%s** 本次备份有 %s 个仓库失败。\n\n' "$TAG" "$count"
+    fi
+    if (( count > 0 )); then
+      printf '| 仓库 | 原因 |\n| --- | --- |\n'
+      awk -F'\t' 'NF>=1 && $1!="" {printf "| `%s` | %s |\n", $1, ($2==""?"未知原因":$2)}' "$FAILED_FILE"
+      printf '\n'
+    else
+      printf '> 没有仓库级失败行；请检查本次运行的 Merge / Check completeness 步骤。\n\n'
+    fi
     [[ -n $RUN_URL ]] && printf '运行日志：%s\n' "$RUN_URL"
     printf 'Release：https://github.com/%s/releases/tag/%s\n' "$REPO" "$TAG"
+    if [[ $INCOMPLETE == 1 ]]; then
+      printf '\n> 该 Release 已按 pre-release 发布，不计入 Latest。\n'
+    fi
     printf '\n> 该 issue 由备份流水线自动维护；下一次同类型运行全部成功时会自动关闭。\n'
   } > "$body_file"
 
   ensure_label
   existing=$(find_issue || true)
-  title="$ALERT_PREFIX 备份失败：$count 个仓库（$TAG）"
+  if [[ $INCOMPLETE == 1 ]]; then
+    title="$ALERT_PREFIX 备份不完整（$TAG）"
+  else
+    title="$ALERT_PREFIX 备份失败：$count 个仓库（$TAG）"
+  fi
   if [[ -n $existing ]]; then
     gh issue comment "$existing" --repo "$REPO" --body-file "$body_file" >/dev/null
     gh issue edit "$existing" --repo "$REPO" --title "$title" >/dev/null

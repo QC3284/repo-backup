@@ -199,7 +199,12 @@ probe_repo() {
 
 compress_repo() {
   local dir=$1 out=$2 size_mb=$3
-  ( cd "$dir" && tar -cf - . | pv -f -s $((size_mb * 1024 * 1024)) | zstd -q -10 -T0 > "$out" )
+  if command -v pv >/dev/null 2>&1; then
+    ( cd "$dir" && tar -cf - . | pv -f -s $((size_mb * 1024 * 1024)) | zstd -q -10 -T0 > "$out" )
+  else
+    # pv 只用于进度显示；apt 装不上时不能让整次备份失败。
+    ( cd "$dir" && tar -cf - . | zstd -q -10 -T0 > "$out" )
+  fi
 }
 
 parse_github_url() {

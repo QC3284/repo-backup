@@ -121,8 +121,21 @@ jobs:
       - name: Setup
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq zstd pv jq
+          # 第三方 apt 源（例如 packages.microsoft.com）偶发 403/不再签名，
+          # 过去会让整个分片在 Setup 阶段退出，一次丢 20+ 个仓库。
+          # 这里把 update 与逐包安装都降级为警告；zstd 真缺失时才判失败。
+          sudo apt-get update -qq || echo "::warning::apt-get update 失败，继续使用现有索引"
+          for pkg in zstd pv jq; do
+            if command -v "$pkg" >/dev/null 2>&1; then
+              continue
+            fi
+            sudo apt-get install -y -qq "$pkg" \
+              || echo "::warning::安装 $pkg 失败，继续（缺失时由脚本自行处理）"
+          done
+          if ! command -v zstd >/dev/null 2>&1; then
+            echo "::error::zstd 不可用，无法压缩备份"
+            exit 1
+          fi
           {
             echo "WORKSPACE=$GITHUB_WORKSPACE"
             echo "START_EPOCH=$(date -u +%s)"
@@ -190,11 +203,28 @@ jobs:
           cat failed-shard-*.tsv >> failed.tsv 2>/dev/null || true
           printf 'merged: %s assets, %s failed\n' "$(( $(wc -l < manifest.tsv) - 1 ))" "$(wc -l < failed.tsv)"
 
+      - name: Download shard map
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: shardmap
+          path: shardmeta
+
+      - name: Check completeness
+        id: completeness
+        run: bash scripts/completeness.sh
+        env:
+          SHARD_MAP: shardmeta/shardmap.tsv
+          SHARD_TOTAL: ${{ env.SHARD_TOTAL }}
+          INPUT_LIMIT: ${{ inputs.limit }}
+          INPUT_FILTER: ${{ inputs.repo_filter }}
+
       - name: Build report
         if: always()
         run: bash scripts/report.sh
 
       - name: Publish release
+        id: publish
         if: always() && needs.backup.result != 'cancelled'
         run: |
           set -euo pipefail
@@ -203,11 +233,24 @@ jobs:
             cp manifest.tsv "manifest-$tag.tsv"
             gh release upload "$tag" "manifest-$tag.tsv" --clobber
           fi
+          # 缺省按“不完整”处理：完整性步骤没有输出时不能把 Release 当成功发布。
+          incomplete=${INCOMPLETE:-1}
+          args=(--draft=false)
           if [[ -f report.md ]]; then
-            gh release edit "$tag" --notes-file report.md --draft=false
+            args+=(--notes-file report.md)
           else
-            gh release edit "$tag" --notes "备份流程异常中断，未生成报告。" --draft=false
+            args+=(--notes "备份流程异常中断，未生成报告。")
           fi
+          if [[ $incomplete == 1 ]]; then
+            args+=(--prerelease)
+            echo "::error::本次备份不完整，Release 以 pre-release 发布（不计入 Latest）"
+          fi
+          gh release edit "$tag" "${args[@]}"
+          if [[ $incomplete == 1 ]]; then
+            exit 1
+          fi
+        env:
+          INCOMPLETE: ${{ steps.completeness.outputs.incomplete }}
 
       - name: Apply retention
         if: always() && needs.backup.result != 'cancelled'
@@ -233,7 +276,8 @@ jobs:
         run: bash scripts/alert.sh open
         env:
           FAILED_FILE: failed.tsv
+          INCOMPLETE: ${{ steps.completeness.outputs.incomplete }}
 
       - name: Close stale alert
-        if: always() && needs.backup.result == 'success'
+        if: always() && needs.backup.result == 'success' && steps.completeness.outputs.incomplete == '0' && steps.completeness.outputs.failed == '0'
         run: bash scripts/alert.sh close

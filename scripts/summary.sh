@@ -25,6 +25,18 @@ failed=$(awk 'END {print NR}' "$FAILED")
 assets=$(awk 'END {print (NR > 0 ? NR - 1 : 0)}' "$MANIFEST")
 total_bytes=$(awk -F'\t' 'NR>1 {s += $4} END {printf "%.0f", s + 0}' "$MANIFEST")
 
+COMPLETENESS="$WORKSPACE/completeness.txt"
+COMP_MODE=""
+EXPECTED=0
+MISSING=0
+if [[ -f $COMPLETENESS ]]; then
+  COMP_MODE=$(awk -F= '$1=="mode"{print $2; exit}' "$COMPLETENESS")
+  EXPECTED=$(awk -F= '$1=="expected"{print $2; exit}' "$COMPLETENESS")
+  MISSING=$(awk -F= '$1=="missing"{print $2; exit}' "$COMPLETENESS")
+  [[ $EXPECTED =~ ^[0-9]+$ ]] || EXPECTED=0
+  [[ $MISSING =~ ^[0-9]+$ ]] || MISSING=0
+fi
+
 hbytes() {
   awk -v b="$1" 'BEGIN {
     if (b >= 1073741824) printf "%.2f GB", b / 1073741824;
@@ -49,7 +61,11 @@ duration() {
   fi
 }
 
-if (( failed > 0 )); then
+if [[ $COMP_MODE == unverified ]]; then
+  title='## ⚠️ 备份不完整：完整性校验失败'
+elif (( MISSING > 0 )); then
+  title='## ⚠️ 备份不完整：缺 '"$MISSING"' 个目标'
+elif (( failed > 0 )); then
   title='## ⚠️ 备份完成，有 '"$failed"' 个失败'
 elif (( ok > 0 )); then
   title='## ✅ 备份完成'
@@ -62,6 +78,12 @@ fi
   printf '> **%s** 成功 · **%s** 失败 · **%s** 个资产 · **%s** · 耗时 **%s**\n' \
     "$ok" "$failed" "$assets" "$(hbytes "$total_bytes")" "$(duration)"
   printf '>\n'
+  if [[ $COMP_MODE == unverified ]]; then
+    printf '> ⚠️ 无法读取预期的分片清单，不能证明本次覆盖完整。\n>\n'
+  elif (( MISSING > 0 )); then
+    printf '> ⚠️ 目标 **%s** 个，有结果 **%s** 个，缺 **%s** 个；详见失败表。\n>\n' \
+      "$EXPECTED" "$((EXPECTED - MISSING))" "$MISSING"
+  fi
   if [[ -n $TAG && -n $REPO ]]; then
     printf '> [🏷️ %s](%s/%s/releases/tag/%s)\n' "$TAG" "$SERVER" "$REPO" "$TAG"
   elif [[ -n $TAG ]]; then

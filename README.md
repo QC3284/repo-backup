@@ -17,10 +17,11 @@
 - **压缩**：tar | zstd -10，压缩后执行 zstd -t 校验；超过 1800MB 自动分卷（GitHub 单资产上限 2GB）
 - **清单**：每个 Release 附带 manifest-<tag>.tsv，记录 repo / url / asset / bytes / sha256 / 源仓库 HEAD commit
 - **对账**：上传完成后逐项核对 Release 里的资产名和大小（草稿态 Release 也能核对）
+- **完整性闸门**：finalize 用 shardmap 核对每个分片是否都产出了结果；缺分片/缺仓库时把缺失项补进失败表，Release 以 pre-release 发布并让运行失败，不再把不完整备份写成「全部成功」
 - **报告**：Release 正文即备份报告（成功/失败/大小/HEAD/失败原因）
 - **恢复演练**：每周日自动抽检 3 个资产，做「下载 → sha256 → 解压 → fsck → HEAD 比对」
 - **分层备份**：日常对超大仓库只做浅克隆（默认分支 tip，资产名带 `-shallow`）；每周日单独跑一次完整 mirror（`full-YYYYMMDD` Release，保留最近 4 份）
-- **失败告警**：有仓库失败时自动开 issue 并持续更新，下一次全部成功时自动关闭
+- **失败告警**：有仓库失败或结果不完整时自动开 issue 并持续更新，下一次完整运行全部成功时自动关闭
 - **SWH 兜底**：每天核查目标仓库在 Software Heritage 是否有可用快照，结果写入 docs/swh-snapshots.tsv（GitHub 上已经消失的仓库，这是最后的退路）；249 个目标按天分成 3 片轮转，避开 SWH 120 次/小时的限流
 - **保留策略**：7 日 + 4 周 + 6 月（约 17 份），过期 Release 自动清理
 
@@ -32,6 +33,7 @@
     .github/workflows/swh.yml         每日 Software Heritage 快照核查
     scripts/backup.sh                 预检 / 克隆 / 压缩 / 上传 / 对账
     scripts/shardmap.sh               按体积做 LPT 分片均衡
+    scripts/completeness.sh           核对分片覆盖，缺失项补进失败表
     scripts/report.sh                 生成备份报告
     scripts/summary.sh                生成 Actions Summary
     scripts/prune.sh                  草稿清理 + GFS / keep-last 保留策略
@@ -115,7 +117,7 @@ Actions → **Repository Backup and Release** → Run workflow，可选参数：
 
 scripts/prune.sh --gfs 按「最近 7 天各一份 + 最近 4 个自然周各一份 + 最近 6 个自然月各一份」保留，其余删除；24 小时内创建的 Release 一律不动，最新一份永远保留。时间以 tag 名里的 UTC 时间戳为准（该仓库的 Release created_at 字段不可靠）。
 
-失败的运行会留下草稿，--drafts 会在每次运行开始时清掉 3 天前的草稿；被手动取消的运行会直接删除本次草稿 Release，不会发布只有部分资产的半成品。
+不完整的运行不会静默通过：finalize 会用 shardmap 核对分片覆盖，缺结果时把缺失仓库写进失败表、把 Release 标为 pre-release（不计入 Latest）并让运行失败；失败 issue 会持续更新，下一次完整运行全部成功时自动关闭。被手动取消的运行会直接删除本次草稿 Release；遗留草稿由 --drafts 在每次运行开始时清掉 3 天前的部分。
 
 ## 已知限制 / 后续工作
 
